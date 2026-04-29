@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>颜色格式转换器 - HEX/RGB/HSL互转，实时预览 | ToolBox</title>
+<meta name="description" content="在线颜色格式转换工具，HEX、RGB、HSL三种格式相互转换。实时颜色预览，支持取色器，方便前端开发和设计师使用。">
+<meta name="keywords" content="颜色转换,HEX转RGB,RGB转HEX,HSL转换,取色器,颜色选择器">
+<link rel="canonical" href="https://your-domain.com/tools/color-converter.html">
+<link rel="stylesheet" href="../css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"颜色格式转换器","applicationCategory":"DesignApplication"}
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="logo">Tool<span>Box</span></a>
+    <nav><ul class="nav-links">
+      <li><a href="/">首页</a></li>
+      <li><a href="image-compress.html">图片压缩</a></li>
+      <li><a href="color-converter.html">颜色转换</a></li>
+      <li><a href="unit-converter.html">单位换算</a></li>
+      <li><a href="/about.html">关于</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="breadcrumb"><a href="/">首页</a> &raquo; <span>颜色格式转换</span></nav>
+</div>
+
+<main class="container">
+  <div class="tool-container">
+    <h1>颜色格式转换器</h1>
+    <p class="desc">HEX、RGB、HSL 颜色格式相互转换，实时预览颜色效果。</p>
+
+    <div class="ad-horizontal"><span>Google AdSense - 广告位</span></div>
+
+    <div class="tool-area">
+      <!-- 颜色预览 -->
+      <div id="colorPreview" style="width:100%;height:120px;border-radius:12px;margin-bottom:1.5rem;transition:background .3s;border:1px solid #e5e7eb"></div>
+
+      <!-- 取色器 -->
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+        <input type="color" id="picker" value="#2563eb" style="width:48px;height:48px;border:none;cursor:pointer;border-radius:8px">
+        <span>点击取色器选择颜色，或直接输入颜色值</span>
+      </div>
+
+      <!-- HEX -->
+      <div style="margin-bottom:1rem">
+        <label style="font-weight:600;display:block;margin-bottom:.25rem">HEX</label>
+        <input type="text" id="hexInput" class="input-field" value="#2563EB" placeholder="#000000" style="min-height:auto;font-family:monospace">
+      </div>
+
+      <!-- RGB -->
+      <div style="margin-bottom:1rem">
+        <label style="font-weight:600;display:block;margin-bottom:.25rem">RGB</label>
+        <div style="display:flex;gap:.5rem">
+          <input type="number" id="rInput" class="input-field" value="37" min="0" max="255" placeholder="R" style="min-height:auto">
+          <input type="number" id="gInput" class="input-field" value="99" min="0" max="255" placeholder="G" style="min-height:auto">
+          <input type="number" id="bInput" class="input-field" value="235" min="0" max="255" placeholder="B" style="min-height:auto">
+        </div>
+      </div>
+
+      <!-- HSL -->
+      <div style="margin-bottom:1rem">
+        <label style="font-weight:600;display:block;margin-bottom:.25rem">HSL</label>
+        <div style="display:flex;gap:.5rem">
+          <input type="number" id="hInput" class="input-field" value="221" min="0" max="360" placeholder="H" style="min-height:auto">
+          <input type="number" id="sInput" class="input-field" value="83" min="0" max="100" placeholder="S%" style="min-height:auto">
+          <input type="number" id="lInput" class="input-field" value="53" min="0" max="100" placeholder="L%" style="min-height:auto">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="copyColor()">复制 HEX 值</button>
+        <button class="btn-secondary" onclick="randomColor()">随机颜色</button>
+      </div>
+      <div id="copyMsg" style="color:#10b981;font-size:.85rem;margin-top:.5rem"></div>
+    </div>
+
+    <div class="ad-horizontal"><span>Google AdSense - 广告位</span></div>
+  </div>
+
+  <div class="article-content" style="margin-top:3rem">
+    <h2>颜色格式说明</h2>
+    <h3>HEX（十六进制）</h3>
+    <p>网页开发最常用的颜色表示法，以#开头后跟6位十六进制数字。#RRGGBB，每两位代表红绿蓝通道的值（00-FF）。</p>
+    <h3>RGB</h3>
+    <p>用红(Red)、绿(Green)、蓝(Blue)三个分量表示颜色，每个分量范围0-255。常用于CSS中：rgb(37, 99, 235)。</p>
+    <h3>HSL</h3>
+    <p>用色相(Hue)、饱和度(Saturation)、亮度(Lightness)描述颜色，更符合人类的直觉。H范围0-360度，S和L范围0-100%。</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container"><div class="footer-bottom"><p>&copy; 2026 ToolBox.</p></div></div>
+</footer>
+
+<script>
+// Helper functions
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, '0').toUpperCase()).join('');
+}
+
+function hexToRgb(hex) {
+  hex = hex.replace('#', '');
+  if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+  return { r: parseInt(hex.substring(0, 2), 16), g: parseInt(hex.substring(2, 4), 16), b: parseInt(hex.substring(4, 6), 16) };
+}
+
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0, l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+      case g: h = ((b - r) / d + 2) / 6; break;
+      case b: h = ((r - g) / d + 4) / 6; break;
+    }
+  }
+  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+function hslToRgb(h, s, l) {
+  h /= 360; s /= 100; l /= 100;
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return { r: v, g: v, b: v };
+  }
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1/6) return p + (q - p) * 6 * t;
+    if (t < 1/2) return q;
+    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return {
+    r: Math.round(hue2rgb(p, q, h + 1/3) * 255),
+    g: Math.round(hue2rgb(p, q, h) * 255),
+    b: Math.round(hue2rgb(p, q, h - 1/3) * 255)
+  };
+}
+
+// DOM elements
+const preview = document.getElementById('colorPreview');
+const picker = document.getElementById('picker');
+const hexInput = document.getElementById('hexInput');
+const rInput = document.getElementById('rInput');
+const gInput = document.getElementById('gInput');
+const bInput = document.getElementById('bInput');
+const hInput = document.getElementById('hInput');
+const sInput = document.getElementById('sInput');
+const lInput = document.getElementById('lInput');
+const copyMsg = document.getElementById('copyMsg');
+
+let updating = false;
+
+function setColor(hex) {
+  hexInput.value = hex;
+  const rgb = hexToRgb(hex);
+  rInput.value = rgb.r; gInput.value = rgb.g; bInput.value = rgb.b;
+  const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+  hInput.value = hsl.h; sInput.value = hsl.s; lInput.value = hsl.l;
+  preview.style.background = hex;
+  picker.value = hex;
+}
+
+function updateFromHex() {
+  const val = hexInput.value.trim();
+  if (/^#?[0-9a-fA-F]{3,6}$/.test(val)) {
+    updating = true;
+    setColor(val.startsWith('#') ? val : '#' + val);
+    updating = false;
+  }
+}
+
+function updateFromRgb() {
+  updating = true;
+  const r = clamp(+rInput.value || 0, 0, 255);
+  const g = clamp(+gInput.value || 0, 0, 255);
+  const b = clamp(+bInput.value || 0, 0, 255);
+  const hex = rgbToHex(r, g, b);
+  setColor(hex);
+  rInput.value = r; gInput.value = g; bInput.value = b;
+  updating = false;
+}
+
+function updateFromHsl() {
+  updating = true;
+  const h = clamp(+hInput.value || 0, 0, 360);
+  const s = clamp(+sInput.value || 0, 0, 100);
+  const l = clamp(+lInput.value || 0, 0, 100);
+  const rgb = hslToRgb(h, s, l);
+  const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+  setColor(hex);
+  hInput.value = h; sInput.value = s; lInput.value = l;
+  updating = false;
+}
+
+function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
+
+// Event listeners
+hexInput.addEventListener('input', updateFromHex);
+rInput.addEventListener('input', updateFromRgb);
+gInput.addEventListener('input', updateFromRgb);
+bInput.addEventListener('input', updateFromRgb);
+hInput.addEventListener('input', updateFromHsl);
+sInput.addEventListener('input', updateFromHsl);
+lInput.addEventListener('input', updateFromHsl);
+picker.addEventListener('input', () => { if (!updating) setColor(picker.value); });
+
+function copyColor() {
+  navigator.clipboard.writeText(hexInput.value);
+  copyMsg.textContent = '已复制 ' + hexInput.value + ' 到剪贴板';
+  setTimeout(() => copyMsg.textContent = '', 2000);
+}
+
+function randomColor() {
+  const hex = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+  setColor(hex);
+}
+
+// Init
+setColor('#2563EB');
+</script>
+</body>
+</html>

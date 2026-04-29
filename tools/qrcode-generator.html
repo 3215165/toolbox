@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二维码生成器 - 免费在线生成QR码 | ToolBox</title>
+<meta name="description" content="免费在线二维码生成器，支持网址、文本、联系方式生成QR码。可自定义颜色和尺寸，即开即用。">
+<meta name="keywords" content="二维码生成,QR码,在线生成二维码,二维码制作">
+<link rel="canonical" href="https://your-domain.com/tools/qrcode-generator.html">
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="logo">Tool<span>Box</span></a>
+    <nav><ul class="nav-links">
+      <li><a href="/">首页</a></li>
+      <li><a href="image-compress.html">图片压缩</a></li>
+      <li><a href="color-converter.html">颜色转换</a></li>
+      <li><a href="unit-converter.html">单位换算</a></li>
+      <li><a href="/about.html">关于</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<div class="container">
+  <nav class="breadcrumb"><a href="/">首页</a> &raquo; <span>二维码生成器</span></nav>
+</div>
+
+<main class="container">
+  <div class="tool-container">
+    <h1>二维码生成器</h1>
+    <p class="desc">输入文本或网址，即时生成二维码。可自定义颜色和尺寸，免费下载PNG图片。</p>
+
+    <div class="ad-horizontal"><span>Google AdSense - 广告位</span></div>
+
+    <div class="tool-area">
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <textarea id="qrText" class="input-field" placeholder="在此输入网址或文本..." style="min-height:100px">https://</textarea>
+
+          <div style="display:flex;gap:.5rem;margin:1rem 0;align-items:center">
+            <label style="font-weight:600;white-space:nowrap">前景色</label>
+            <input type="color" id="fgColor" value="#000000" style="width:36px;height:36px;border:none;cursor:pointer;border-radius:4px">
+            <label style="font-weight:600;white-space:nowrap;margin-left:.5rem">背景色</label>
+            <input type="color" id="bgColor" value="#ffffff" style="width:36px;height:36px;border:none;cursor:pointer;border-radius:4px">
+          </div>
+
+          <div style="margin-bottom:1rem">
+            <label style="font-weight:600;display:block;margin-bottom:.25rem">尺寸: <span id="sizeVal">256</span>px</label>
+            <input type="range" id="size" min="128" max="512" value="256" style="width:100%" oninput="document.getElementById('sizeVal').textContent=this.value">
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" onclick="generateQR()">生成二维码</button>
+            <button class="btn-secondary" onclick="downloadQR()">下载PNG</button>
+          </div>
+        </div>
+
+        <div style="flex:0 0 auto;text-align:center">
+          <div id="qrContainer" style="padding:1rem;border:2px dashed #e5e7eb;border-radius:8px;display:inline-block;min-width:200px;min-height:200px;display:flex;align-items:center;justify-content:center">
+            <span style="color:#9ca3af">点击生成二维码</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-horizontal"><span>Google AdSense - 广告位</span></div>
+  </div>
+
+  <div class="article-content" style="margin-top:3rem">
+    <h2>二维码有什么用途？</h2>
+    <p>QR码（二维条码）可以存储网址、文本、联系方式等信息，被广泛用于：</p>
+    <ul>
+      <li>分享网站链接</li>
+      <li>存储WiFi密码</li>
+      <li>电子名片</li>
+      <li>产品溯源</li>
+      <li>电子支付</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><div class="footer-bottom"><p>&copy; 2026 ToolBox.</p></div></div></footer>
+
+<script>
+let currentQR = null;
+
+function generateQR() {
+  const text = document.getElementById('qrText').value.trim();
+  if (!text) return alert('请输入文本或网址');
+
+  const container = document.getElementById('qrContainer');
+  container.innerHTML = '';
+  const fg = document.getElementById('fgColor').value;
+  const bg = document.getElementById('bgColor').value;
+  const size = +document.getElementById('size').value;
+
+  try {
+    currentQR = new QRCode(container, {
+      text: text,
+      width: size,
+      height: size,
+      colorDark: fg,
+      colorLight: bg,
+      correctLevel: QRCode.CorrectLevel.M,
+    });
+  } catch (e) {
+    container.innerHTML = '<span style="color:#ef4444">生成失败，请检查输入内容</span>';
+  }
+}
+
+function downloadQR() {
+  const container = document.getElementById('qrContainer');
+  const canvas = container.querySelector('canvas');
+  if (!canvas) return alert('请先生成二维码');
+
+  const link = document.createElement('a');
+  link.download = 'qrcode.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+</script>
+</body>
+</html>
